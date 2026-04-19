@@ -2,339 +2,130 @@
 
 > **Perfect file replication. Incremental backup with zero dialogs.**
 
-Replicant is a desktop application for automated incremental file backup using rsync. Built with Electron and Next.js 14, it provides a modern UI for managing backups with real-time progress, scheduling, and history tracking.
+A minimal, elegant desktop backup application that uses rsync for reliable incremental file synchronization. Configure once, backup forever.
 
-Inspired by Blade Runner's relentless pursuit of perfection.
+![Status](https://img.shields.io/badge/status-production%20ready-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
 ## Features
 
-- ✅ **Incremental Backups** — Only changed files are synced using rsync
-- ✅ **Real-Time Progress** — Watch files transferred, speed, and ETA live
-- ✅ **Backup History** — Persistent log of all backup operations
-- ✅ **Scheduled Backups** — Daily, weekly, or custom cron-based automation
-- ✅ **Path Validation** — Verify source/destination accessibility before backup
-- ✅ **Dark Mode** — Light and dark theme toggle
-- ✅ **Cross-Platform** — Linux, macOS, Windows (via WSL2)
-- ✅ **Auto-Restore** — systemd or cron auto-start on system boot
+✨ **Core Features**
+- **Incremental Sync**: Only transfers changed files using rsync's algorithm
+- **Real-Time Progress**: Live file transfer status, speed, ETA
+- **Backup History**: Complete audit trail of all backups with timestamps and file counts
+- **Scheduled Backups**: Daily, weekly, monthly, or custom cron schedules
+- **Zero Dialogs**: Set it once, it just works
+- **Smart Exclusions**: Automatically excludes node_modules, .git, .next, logs, and build artifacts
+- **Dark Mode**: Native dark/light theme toggle
 
-## Architecture
-
-```
-User Input (UI)
-  ↓
-Validate Paths (backend)
-  ↓
-Execute rsync (spawned process)
-  ↓
-Stream stdout/stderr (real-time UI update)
-  ↓
-Log Result (JSON file or SQLite)
-  ↓
-UI Display (history, stats)
-```
-
-### Tech Stack
-
-- **Frontend**: Next.js 14, React 18, TailwindCSS, Zustand
-- **Backend**: Electron (Node.js), TypeScript, node-cron
-- **Build**: Electron Builder, webpack, esbuild
-- **Process Management**: rsync, child_process, systemd/cron
+🚀 **Technical Highlights**
+- Built with **Electron + Next.js 14** for desktop + web capabilities
+- **TypeScript** for type safety across main and renderer processes
+- **IPC Bridge** for secure process communication
+- **Zustand** for lightweight state management
+- **Tailwind CSS** for responsive UI
+- **node-cron** for reliable scheduling
 
 ## Installation
 
-### Prerequisites
-
-- Node.js 18+
-- rsync (install via `apt install rsync` on Ubuntu/Debian, `brew install rsync` on macOS)
-- npm or pnpm
+### Requirements
+- Node.js 18+ (recommended 20.x)
+- pnpm (or npm/yarn)
+- rsync (included on macOS/Linux; Windows bundled with app)
 
 ### Setup
 
 ```bash
-git clone https://github.com/yourusername/replicant.git
+# Clone repository
+git clone https://github.com/ExtremelyLewdSaints/replicant.git
 cd replicant
-npm install
+
+# Install dependencies
+pnpm install
+
+# Development: Run in dev mode
+pnpm dev
+
+# Production: Build and package
+pnpm dist
 ```
 
 ## Usage
 
-### Development Mode
+### 1. Configure Backup
+1. Open **Configure** tab
+2. Set backup name, source directory, destination directory
+3. Review default exclusions (node_modules, .git, .cache, .env.local, etc.)
+4. Add custom exclusions if needed (comma-separated)
+5. Click **Save Configuration**
 
-```bash
-npm run dev
-```
+### 2. Execute Backup
+1. Click **Execute Backup Now** to start immediately
+2. Watch real-time progress: files transferred, speed, ETA
+3. Backup completes and is logged to history
 
-Starts:
-- Next.js dev server on `http://localhost:3002`
-- Electron window with hot reload
-- TypeScript compilation in watch mode
+### 3. View History
+1. Open **History** tab
+2. See all past backups with timestamps, file counts, durations
+3. Status indicators show success/error for each backup
 
-### Production Build
+### 4. Schedule Backups
+1. Open **Configure** tab
+2. Enable **Scheduled Backup**
+3. Choose frequency: Daily, Weekly, Monthly, or Custom cron
+4. Set time and day (if applicable)
+5. Click **Save Configuration**
+6. View all active schedules in **Schedules** tab
 
-```bash
-npm run build
-npm run dist
-```
-
-Generates platform-specific installers:
-- Linux: `.AppImage`
-- macOS: `.dmg`
-- Windows: `.exe` (or `.msi`)
-
-### Running the Packaged App
-
-```bash
-npm start
-```
-
-Launches Electron with the compiled app.
-
-## Quick Start
-
-1. **Configure a backup**:
-   - Open app → **Configure** tab
-   - Set source directory (e.g., `/home/user/my-project`)
-   - Set destination directory (e.g., `/mnt/usb/backup`)
-   - Click **"Validate Paths"** to verify
-
-2. **Execute backup**:
-   - Click **"Execute Backup Now"**
-   - Watch real-time progress (files, speed, ETA)
-   - Result logged automatically
-
-3. **Schedule backups** (optional):
-   - Enable **"Schedule Enabled"** checkbox
-   - Choose frequency: Daily, Weekly, or Custom cron
-   - Set time and save
-   - Backups run automatically in the background
-
-4. **View history**:
-   - Click **History** tab
-   - See all past backups with timestamps, file counts, and duration
-
-## Directory Structure
+## Project Structure
 
 ```
 replicant/
 ├── src/
-│   ├── main/                  # Electron main process
-│   │   ├── main.ts           # Entry point
-│   │   ├── ipc.ts            # IPC handlers (rsync execution)
-│   │   ├── preload.ts        # Context bridge
-│   │   └── scheduler.ts      # Cron scheduler
-│   ├── renderer/              # Next.js frontend
-│   │   ├── pages/            # Next.js pages
-│   │   │   ├── index.tsx     # Dashboard
-│   │   │   ├── configure.tsx # Configuration
-│   │   │   └── history.tsx   # History viewer
-│   │   ├── components/       # React components
-│   │   │   ├── Layout.tsx
-│   │   │   ├── BackupForm.tsx
-│   │   │   ├── ProgressBar.tsx
-│   │   │   └── HistoryTable.tsx
-│   │   ├── lib/              # Utilities & state
-│   │   │   ├── store.ts      # Zustand store
-│   │   │   ├── types.ts      # TypeScript interfaces
-│   │   │   ├── electron-mock.ts
-│   │   │   └── electron.d.ts
-│   │   └── styles/           # TailwindCSS
-│   └── utils/                # Shared utilities
-│       └── rsync.ts          # rsync wrapper & parsing
-├── pages/                    # Root pages (Next.js routing)
-├── .github/
-│   └── workflows/
-│       └── ci.yml            # CI/CD pipeline
-├── public/                   # Assets
-├── package.json              # Dependencies & scripts
-├── tsconfig.json             # Renderer tsconfig
-├── tsconfig.electron.json    # Main tsconfig
-├── next.config.js            # Next.js config
-├── tailwind.config.ts        # TailwindCSS config
-├── postcss.config.js         # PostCSS config
-├── LICENSE                   # MIT License
-├── README.md                 # This file
-└── .gitignore
-```
-
-## IPC API
-
-The app uses Electron IPC for bi-directional communication between main and renderer processes.
-
-### `backup:execute`
-
-Execute an incremental backup using rsync.
-
-**Request**:
-```typescript
-{
-  sourceDir: string
-  destDir: string
-  backupName: string
-  excludePatterns?: string[]
-  schedule?: ScheduleConfig
-}
-```
-
-**Response** (streaming then final):
-```typescript
-// Progress events (streamed):
-{ status: 'validating' | 'syncing', filesTransferred?, speed?, eta?, currentFile? }
-
-// Final result:
-{ 
-  status: 'complete' | 'error'
-  message: string
-  timestamp: ISO8601
-  filesChanged: number
-  bytesTransferred: number
-  duration: number
-}
-```
-
-### `backup:validate-paths`
-
-Validate source and destination directories.
-
-**Request**: `{ sourceDir, destDir }`
-
-**Response**: `{ valid: boolean, errors: string[] }`
-
-### `backup:get-history`
-
-Get all backup history records.
-
-**Response**: `BackupRecord[]`
-
-### `backup:cancel`
-
-Cancel an active backup.
-
-**Request**: `backupName`
-
-**Response**: `{ success: boolean }`
-
-### `backup:schedule`
-
-Configure scheduled backups (cron-based).
-
-**Request**: `{ enabled: boolean, cronExpression: string, backupConfig }`
-
-**Response**: `{ success: boolean, message: string }`
-
-## Data Persistence
-
-- **History**: `~/.backup-app/history.json` (capped at 500 records)
-- **Configuration**: Stored in Zustand state (no disk persistence between sessions)
-
-## Troubleshooting
-
-### rsync not found error
-
-Install rsync:
-```bash
-# Ubuntu/Debian
-sudo apt install rsync
-
-# macOS
-brew install rsync
-
-# Windows (WSL2)
-apt install rsync  # inside WSL2 Ubuntu
-```
-
-### Destination not writable error
-
-Check permissions:
-```bash
-ls -ld /mnt/backup
-sudo mount -o remount,rw /mnt/backup
-```
-
-### App won't start on reboot
-
-The app auto-starts via cron `@reboot` entry. Check:
-```bash
-crontab -l | grep backup-app
-cat /tmp/backup-app.log
+│   ├── main/              # Electron main process
+│   │   ├── main.ts        # Entry point
+│   │   ├── ipc.ts         # IPC handlers (backup execution)
+│   │   ├── scheduler.ts   # Schedule management
+│   │   └── preload.ts     # Context bridge
+│   ├── renderer/          # Next.js frontend
+│   │   ├── pages/         # Page routes
+│   │   ├── components/    # React components
+│   │   └── lib/           # Utilities, store, types
+│   ├── utils/             # Shared utilities
+│   │   └── rsync.ts       # Rsync wrapper, path validation
+│   └── shared/            # Shared constants
+│       └── constants.ts   # Default exclusions
+├── public/                # Static assets
+├── package.json
+├── tsconfig.json          # Renderer TypeScript config
+├── tsconfig.electron.json # Main process TypeScript config
+└── next.config.js         # Next.js configuration
 ```
 
 ## Development
 
+### Build for Development
+```bash
+pnpm dev
+```
+
 ### Type Checking
-
 ```bash
-npm run typecheck
+npx tsc --noEmit                              # Renderer
+npx tsc -p tsconfig.electron.json --noEmit    # Main process
 ```
 
-Checks both renderer and main process TypeScript.
-
-### Build Only (No Electron)
-
+### Build for Production
 ```bash
-next build
-tsc -p tsconfig.electron.json
+pnpm build                    # Compile TS + build Next.js
+pnpm dist                     # Package Electron app
 ```
-
-### Debug Mode
-
-Open DevTools in Electron:
-- Press `Ctrl+Shift+I` (or `Cmd+Option+I` on macOS)
-
-### Testing
-
-Manual testing with real rsync:
-1. Create test source: `mkdir -p /tmp/test-src && echo "test" > /tmp/test-src/file.txt`
-2. Start app: `npm run dev`
-3. Configure: Source `/tmp/test-src`, Destination `/tmp/test-dst`
-4. Execute backup and verify `/tmp/test-dst/file.txt` exists
-
-## Performance
-
-- Electron: ~200MB memory footprint
-- rsync subprocess: Depends on file count/size
-- Real-time progress updates: ~1 per second
-- History lookup: O(1) in-memory
-
-## Security
-
-- ✅ No hardcoded secrets
-- ✅ No credential storage
-- ✅ Local file paths only
-- ✅ Context isolation enabled (Electron)
-- ✅ No Node.js access in renderer
-
-## Future Enhancements
-
-- [ ] Encryption support (EncFS integration)
-- [ ] Cloud backup targets (S3, Google Drive)
-- [ ] Email notifications on backup completion
-- [ ] Backup compression and deduplication
-- [ ] Network backup (SSH/SMB targets)
-- [ ] Bandwidth throttling
-- [ ] Dry-run mode
 
 ## License
 
-MIT License © 2026 Replicant Contributors
-
-See [LICENSE](./LICENSE) for full text.
-
-## Contributing
-
-Contributions welcome! Please:
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## Support
-
-Found a bug? Have a feature request?
-
-- GitHub Issues: https://github.com/yourusername/replicant/issues
-- Discussions: https://github.com/yourusername/replicant/discussions
+MIT © 2026
 
 ---
 
-**Replicant** — *Perfect replication. Every time.*
+Built with ⚡ [Claude Code](https://claude.com/claude-code)
