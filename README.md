@@ -146,7 +146,7 @@ pnpm dist                     # Package Electron app
 
 ## Author
 
-ExtremelyLewdSaints — Concept, design, direction. Claude (Anthropic) — Implementation. Claude Code — Development.
+ExtremelyLewdSaints — Concept, design, direction. Claude (Anthropic) — Implementation. [Claude Code](https://claude.com/claude-code) — Development.
 
 ## License
 
