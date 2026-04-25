@@ -134,7 +134,7 @@ pnpm dist                     # Package Electron app
 
 ## Author
 
-ExtremelyLewdSaints — Concept, design, direction. Claude (Anthropic) — Implementation. Claude Code & Claude Desktop — Development. Gemini (UI/styling) — *dendrite, nodebook only*.
+ExtremelyLewdSaints — Concept, design, direction. Claude (Anthropic) — Implementation. Claude Code & — Development.
 
 ## License
 
