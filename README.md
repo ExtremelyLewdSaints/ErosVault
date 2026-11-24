@@ -81,7 +81,7 @@ pnpm dev
 pnpm dist
 ```
 
-> **Rename note:** GitHub redirects `ExtremelyLewdSaints/replicant` → `ExtremelyLewdSaints/ErosVault`.
+> **Rename note:** GitHub redirects `ExtremelyLewdSaints/replicant` and `ExtremelyLewdSaints/ErosVault` → `ExtremelyLewdSaints/ErosVault`.
 
 ### Launch (if installed on PATH)
 

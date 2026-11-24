@@ -1,5 +1,5 @@
 Published: 2026-04-19
-Repository: https://github.com/ExtremelyLewdSaints/replicant
+Repository: https://github.com/ExtremelyLewdSaints/ErosVault
 Status: Production Ready
 
 This file triggers cache refresh on GitHub.
