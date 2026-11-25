@@ -163,7 +163,9 @@ Early scaffolding used an automated coding assistant; the public **COSMIC BACKUP
 
 ## License
 
-MIT — See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
+
+Copyright (c) 2026 ExtremelyLewdSaints with assistance from Grok (xAI).
 
 ---
 
