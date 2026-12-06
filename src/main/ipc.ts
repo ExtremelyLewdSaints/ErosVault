@@ -7,6 +7,8 @@ import { setSchedule, getSchedules, updateSchedule, deleteSchedule } from './sch
 import { appendHistory, readHistory, readConfig, writeConfig } from './persistence'
 import { tryAcquireRun, releaseRun } from './run-registry'
 import { spawnRsyncProcess, attachRsyncListeners } from './rsync-process'
+import { encryptDirectory, listSnapshots, restoreSnapshot } from '../utils/restic'
+import type { RestoreRequest } from '../renderer/lib/types'
 
 const activeProcesses = new Map<string, ChildProcess>()
 const cancelRequested = new Set<string>()
@@ -117,9 +119,38 @@ ipcMain.handle('backup:execute', async (event, config: RsyncConfig): Promise<Rsy
     }
 
     if (result.exitCode === 0) {
+      if (config.encryption?.enabled) {
+        if (!sender.isDestroyed()) {
+          sender.send('backup:progress', {
+            status: 'syncing',
+            message: 'Encrypting the destination...',
+          })
+        }
+        const encryptError = await encryptDirectory(config.encryption, config.sourceDir, config.destDir)
+        if (encryptError) {
+          const failed: RsyncResult = {
+            status: 'error',
+            message: `rsync finished, encryption failed: ${encryptError}`,
+            timestamp,
+            filesChanged: result.stats.filesChanged,
+            bytesTransferred: result.stats.bytesTransferred,
+            duration: Date.now() - startTime,
+          }
+          await appendHistory({
+            ...failed,
+            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            backupName: config.backupName,
+            sourceDir: config.sourceDir,
+            destDir: config.destDir,
+          })
+          return failed
+        }
+      }
       const rsyncResult: RsyncResult = {
         status: 'complete',
-        message: 'Backup completed successfully',
+        message: config.encryption?.enabled
+          ? 'Backup completed and an encrypted snapshot was stored'
+          : 'Backup completed successfully',
         timestamp,
         filesChanged: result.stats.filesChanged,
         bytesTransferred: result.stats.bytesTransferred,
@@ -172,6 +203,14 @@ ipcMain.handle(
     return validatePaths(sourceDir, destDir)
   }
 )
+
+ipcMain.handle('vault:snapshots', async (_event, req: { repository: string; passwordFile: string }) => {
+  return listSnapshots(req.repository, req.passwordFile)
+})
+
+ipcMain.handle('vault:restore', async (_event, req: RestoreRequest) => {
+  return restoreSnapshot(req.repository, req.passwordFile, req.snapshotId, req.targetDir)
+})
 
 ipcMain.handle('backup:get-history', async (): Promise<BackupRecord[]> => {
   return readHistory()

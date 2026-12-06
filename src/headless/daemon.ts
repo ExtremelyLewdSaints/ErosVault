@@ -21,6 +21,7 @@ import {
 } from '../main/persistence'
 import { tryAcquireRun, releaseRun } from '../main/run-registry'
 import { spawnRsyncProcess, attachRsyncListeners } from '../main/rsync-process'
+import { encryptDirectory } from '../utils/restic'
 
 const PID_FILE = path.join(DATA_DIR, 'scheduler.pid')
 const RELOAD_MS = 30_000
@@ -276,13 +277,37 @@ async function runScheduledBackup(config: RsyncConfig): Promise<void> {
     await updateScheduleAfterRun(config.backupName, timestamp, runStatus)
 
     if (result.exitCode === 0) {
+      if (config.encryption?.enabled) {
+        log(`Encrypting "${config.backupName}"`)
+        const encryptError = await encryptDirectory(config.encryption, config.sourceDir, config.destDir)
+        if (encryptError) {
+          const message = `rsync finished, encryption failed: ${encryptError}`
+          await appendHistory({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            backupName: config.backupName,
+            sourceDir: config.sourceDir,
+            destDir: config.destDir,
+            status: 'error',
+            message,
+            timestamp,
+            filesChanged: result.stats.filesChanged,
+            bytesTransferred: result.stats.bytesTransferred,
+            duration,
+          })
+          await updateScheduleAfterRun(config.backupName, timestamp, 'error')
+          log(`Error "${config.backupName}": ${message}`)
+          return
+        }
+      }
       await appendHistory({
         id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         backupName: config.backupName,
         sourceDir: config.sourceDir,
         destDir: config.destDir,
         status: 'complete',
-        message: 'Scheduled backup completed successfully (headless)',
+        message: config.encryption?.enabled
+          ? 'Scheduled backup completed and an encrypted snapshot was stored (headless)'
+          : 'Scheduled backup completed successfully (headless)',
         timestamp,
         filesChanged: result.stats.filesChanged,
         bytesTransferred: result.stats.bytesTransferred,

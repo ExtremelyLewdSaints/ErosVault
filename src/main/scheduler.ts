@@ -14,6 +14,7 @@ import {
 } from './persistence'
 import { tryAcquireRun, releaseRun } from './run-registry'
 import { spawnRsyncProcess, attachRsyncListeners } from './rsync-process'
+import { encryptDirectory } from '../utils/restic'
 
 const activeTasks = new Map<string, ScheduledTask>()
 const DAEMON_PID_FILE = path.join(DATA_DIR, 'scheduler.pid')
@@ -313,13 +314,32 @@ async function runScheduledBackup(config: RsyncConfig): Promise<void> {
     await updateScheduleAfterRun(config.backupName, timestamp, runStatus)
 
     if (result.exitCode === 0) {
+      if (config.encryption?.enabled) {
+        notifyRenderer('backup:progress', {
+          status: 'syncing',
+          message: 'Encrypting the destination...',
+          scheduled: true,
+        })
+        const encryptError = await encryptDirectory(config.encryption, config.sourceDir, config.destDir)
+        if (encryptError) {
+          await handleScheduledError(
+            config,
+            `rsync finished, encryption failed: ${encryptError}`,
+            startTime,
+            timestamp
+          )
+          return
+        }
+      }
       const record = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         backupName: config.backupName,
         sourceDir: config.sourceDir,
         destDir: config.destDir,
         status: 'complete' as const,
-        message: 'Scheduled backup completed successfully',
+        message: config.encryption?.enabled
+          ? 'Scheduled backup completed and an encrypted snapshot was stored'
+          : 'Scheduled backup completed successfully',
         timestamp,
         filesChanged: result.stats.filesChanged,
         bytesTransferred: result.stats.bytesTransferred,

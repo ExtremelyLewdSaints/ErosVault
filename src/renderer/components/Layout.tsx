@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: '/configure', label: 'Configure' },
   { href: '/schedules', label: 'Schedules' },
   { href: '/history', label: 'History' },
+  { href: '/restore', label: 'Restore' },
 ]
 
 export function Layout({ children }: Props) {
@@ -106,7 +107,7 @@ export function Layout({ children }: Props) {
 
         <footer className="max-w-4xl mx-auto px-4 pb-8 pt-2">
           <p className="text-center text-[11px] text-nebula-400/40 tracking-wide">
-            ErosVault · incremental rsync · host-side vault for what matters
+            ErosVault · incremental rsync · optional encrypted snapshots
           </p>
         </footer>
       </div>

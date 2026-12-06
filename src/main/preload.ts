@@ -7,6 +7,9 @@ import type {
   ValidationResult,
   ScheduleRecord,
   ScheduleFrequency,
+  ResticSnapshot,
+  RestoreRequest,
+  RestoreResult,
 } from '../renderer/lib/types'
 
 export interface ScheduledResult {
@@ -42,6 +45,10 @@ export interface ElectronAPI {
     deleteSchedule: (id: string) => Promise<{ success: boolean }>
     onProgress: (handler: (data: RsyncProgress) => void) => () => void
     onScheduledResult: (handler: (data: ScheduledResult) => void) => () => void
+  }
+  vault: {
+    snapshots: (repository: string, passwordFile: string) => Promise<ResticSnapshot[]>
+    restore: (req: RestoreRequest) => Promise<RestoreResult>
   }
 }
 
@@ -91,5 +98,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.on('backup:scheduled-result', listener)
       return () => ipcRenderer.removeListener('backup:scheduled-result', listener)
     },
+  },
+  vault: {
+    snapshots: (repository: string, passwordFile: string) =>
+      ipcRenderer.invoke('vault:snapshots', { repository, passwordFile }),
+    restore: (req: RestoreRequest) => ipcRenderer.invoke('vault:restore', req),
   },
 } satisfies ElectronAPI)

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { RsyncConfig, ScheduleConfig, ValidationResult } from '@/lib/types'
+import type { EncryptionConfig, RsyncConfig, ScheduleConfig, ValidationResult } from '@/lib/types'
 import { getElectronAPI } from '@/lib/electron-mock'
 import { DEFAULT_EXCLUSIONS, EXCLUSION_DESCRIPTIONS } from '@shared/constants'
 
@@ -9,6 +9,12 @@ interface Props {
   onSave: (config: RsyncConfig) => void
   onExecute: (config: RsyncConfig) => void
   isElectron?: boolean
+}
+
+const DEFAULT_ENCRYPTION: EncryptionConfig = {
+  enabled: false,
+  repository: '',
+  passwordFile: '',
 }
 
 const DEFAULT_SCHEDULE: ScheduleConfig = {
@@ -51,12 +57,16 @@ export function BackupForm({ initialConfig, isRunning, onSave, onExecute, isElec
   const [validation, setValidation] = useState<ValidationResult | null>(null)
   const [validating, setValidating] = useState(false)
   const [scheduleSaved, setScheduleSaved] = useState(false)
+  const [encryption, setEncryption] = useState<EncryptionConfig>(
+    initialConfig?.encryption ?? DEFAULT_ENCRYPTION
+  )
 
   useEffect(() => {
     if (initialConfig) {
       setFormData(initialConfig)
       setExcludeRaw(initialConfig.excludePatterns?.join(', ') ?? '')
       setSchedule(initialConfig.schedule ?? DEFAULT_SCHEDULE)
+      setEncryption(initialConfig.encryption ?? DEFAULT_ENCRYPTION)
     }
   }, [initialConfig])
 
@@ -76,6 +86,7 @@ export function BackupForm({ initialConfig, isRunning, onSave, onExecute, isElec
       .map((s) => s.trim())
       .filter(Boolean),
     schedule: { ...schedule, cronExpression: buildCronExpression(schedule) },
+    encryption,
   })
 
   const handleValidate = async () => {
@@ -103,7 +114,12 @@ export function BackupForm({ initialConfig, isRunning, onSave, onExecute, isElec
     onExecute(currentConfig())
   }
 
-  const isValid = formData.backupName && formData.sourceDir && formData.destDir
+  const isValid = Boolean(
+    formData.backupName &&
+      formData.sourceDir &&
+      formData.destDir &&
+      (!encryption.enabled || (encryption.repository && encryption.passwordFile))
+  )
 
   return (
     <form onSubmit={handleSave} className="space-y-5">
@@ -293,6 +309,48 @@ export function BackupForm({ initialConfig, isRunning, onSave, onExecute, isElec
             {scheduleSaved && (
               <p className="text-xs text-emerald-400">✓ Schedule saved and active</p>
             )}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-3 pt-1">
+        <label className="flex items-center gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={encryption.enabled}
+            onChange={(e) => setEncryption({ ...encryption, enabled: e.target.checked })}
+            className="w-4 h-4 rounded border-nebula-500 text-rose-glow focus:ring-rose-glow"
+          />
+          <span className="text-sm font-medium text-nebula-200">Encrypt a second copy</span>
+        </label>
+        <p className="text-xs ev-muted">
+          After rsync, store an incremental encrypted snapshot of the destination. The destination
+          stays readable. The passphrase stays in the password file and is not saved in this form.
+        </p>
+        {encryption.enabled && (
+          <div className="space-y-3">
+            <div>
+              <label className="ev-label">Encrypted repository</label>
+              <input
+                type="text"
+                value={encryption.repository}
+                onChange={(e) => setEncryption({ ...encryption, repository: e.target.value })}
+                placeholder="/mnt/backup-encrypted"
+                required
+                className="ev-input font-mono"
+              />
+            </div>
+            <div>
+              <label className="ev-label">Password file</label>
+              <input
+                type="text"
+                value={encryption.passwordFile}
+                onChange={(e) => setEncryption({ ...encryption, passwordFile: e.target.value })}
+                placeholder="/home/user/.config/erosvault/repo.pass"
+                required
+                className="ev-input font-mono"
+              />
+            </div>
           </div>
         )}
       </div>

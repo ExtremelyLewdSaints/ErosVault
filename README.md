@@ -26,6 +26,12 @@ Local clone path may still be `~/projects/replicant` on some machines (systemd /
 |:---------:|:-------:|
 | ![Schedules](docs/screenshots/03-schedules.png) | ![History](docs/screenshots/04-history.png) |
 
+| Restore |
+|:-------:|
+| ![Restore](docs/screenshots/05-restore.png) |
+
+Screenshots use sample paths only. They are not a capture of a live desktop.
+
 ---
 
 ## What it is
@@ -49,6 +55,8 @@ ErosVault is a **cosmic empress-themed** Electron + Next.js app that runs **incr
 - **Scheduled backups** — cron-style scheduling
 - **Zero dialogs** — configure once, backup forever
 - **Smart exclusions** — sane defaults + custom patterns
+- **Optional encrypted copy** — after rsync, store an incremental restic snapshot of the destination. The passphrase stays in a password file and is never written into the schedule.
+- **Restore** — list snapshots and decrypt one into a directory you choose
 - **Cosmic UI** — void / nebula / rose (EMPRESS EDITION)
 
 🚀 **Stack**
@@ -65,6 +73,7 @@ ErosVault is a **cosmic empress-themed** Electron + Next.js app that runs **incr
 - Node.js **22.12+** (Electron 41)
 - **pnpm** (recommended)
 - **rsync** (macOS/Linux; Windows may bundle/path as needed)
+- **restic** (optional) — only for the encrypted snapshot and Restore page
 
 ### Setup
 
@@ -99,6 +108,8 @@ Legacy launcher name `replicant` still works if your install kept that binary.
 2. **Execute Backup Now** — watch progress  
 3. **History** — audit past runs  
 4. **Schedule** — daily/weekly/monthly/custom cron → Schedules tab  
+5. **Encrypt a second copy** (optional) — point at a restic repository and a password file. The passphrase is not saved in the schedule.  
+6. **Restore** — load snapshots and write one into a directory you choose  
 
 ---
 
@@ -110,7 +121,7 @@ ErosVault/   (local dir may be named replicant)
 │   ├── main/              # Electron main (window, IPC, scheduler)
 │   ├── renderer/          # Next.js UI (cosmic theme)
 │   ├── headless/          # Optional headless schedule daemon
-│   ├── utils/             # rsync wrapper, path validation
+│   ├── utils/             # rsync wrapper, optional restic snapshots, path validation
 │   └── shared/            # defaults (exclusions, …)
 ├── public/
 ├── package.json           # productName: ErosVault

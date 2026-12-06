@@ -6,6 +6,9 @@ import type {
   ValidationResult,
   ScheduleRecord,
   ScheduleFrequency,
+  ResticSnapshot,
+  RestoreRequest,
+  RestoreResult,
 } from './types'
 
 let mockConfig: RsyncConfig | null = null
@@ -137,6 +140,24 @@ const mockAPI = {
 
     onScheduledResult: (_handler: (data: { backupName: string; status: 'complete' | 'error'; message?: string; filesChanged?: number }) => void) => {
       return () => {}
+    },
+  },
+  vault: {
+    snapshots: async (_repository: string, _passwordFile: string): Promise<ResticSnapshot[]> => {
+      return [
+        {
+          id: 'abcdef0123456789',
+          shortId: 'abcdef01',
+          time: new Date().toISOString(),
+          hostname: 'mock',
+          paths: ['/mock/dest'],
+          tags: ['erosvault'],
+        },
+      ]
+    },
+    restore: async (req: RestoreRequest): Promise<RestoreResult> => {
+      if (!req.targetDir) return { status: 'error', message: 'Target directory is required' }
+      return { status: 'complete', message: `(Mock) Restored ${req.snapshotId} into ${req.targetDir}` }
     },
   },
 }

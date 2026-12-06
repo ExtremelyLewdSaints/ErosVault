@@ -81,6 +81,21 @@ export function validateRsyncConfig(config: unknown): ValidationResult {
   const { errors: excludeErrors } = sanitizeExcludePatterns(c.excludePatterns)
   errors.push(...excludeErrors)
 
+  if (c.encryption !== undefined && c.encryption !== null) {
+    if (typeof c.encryption !== 'object') {
+      errors.push('encryption must be an object')
+    } else {
+      const enc = c.encryption as unknown as Record<string, unknown>
+      if (typeof enc.enabled !== 'boolean') errors.push('encryption.enabled must be a boolean')
+      if (enc.enabled === true) {
+        const repoErr = validatePathField(enc.repository, 'Encryption repository')
+        if (repoErr) errors.push(repoErr)
+        const passErr = validatePathField(enc.passwordFile, 'Encryption password file')
+        if (passErr) errors.push(passErr)
+      }
+    }
+  }
+
   if (c.schedule !== undefined && c.schedule !== null) {
     if (typeof c.schedule !== 'object') {
       errors.push('schedule must be an object')

@@ -8,12 +8,40 @@ export interface ScheduleConfig {
   cronExpression: string // computed for daily/weekly, user-entered for custom
 }
 
+export interface EncryptionConfig {
+  enabled: boolean
+  repository: string
+  passwordFile: string
+}
+
 export interface RsyncConfig {
   sourceDir: string
   destDir: string
   backupName: string
   excludePatterns?: string[]
   schedule?: ScheduleConfig
+  encryption?: EncryptionConfig
+}
+
+export interface ResticSnapshot {
+  id: string
+  shortId: string
+  time: string
+  hostname: string
+  paths: string[]
+  tags: string[]
+}
+
+export interface RestoreRequest {
+  repository: string
+  passwordFile: string
+  snapshotId: string
+  targetDir: string
+}
+
+export interface RestoreResult {
+  status: 'complete' | 'error'
+  message: string
 }
 
 export interface RsyncProgress {
